@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Minecraft Tellraw Editor Pro</title>
+    <style>
+        :root {
+            --primary: #00e676;
+            --dark: #121212;
+            --panel: #1e1e1e;
+            --text: #ffffff;
+        }
+        body {
+            background-color: var(--dark);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--panel);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            border: 1px solid #333;
+        }
+        h1 { color: var(--primary); text-align: center; letter-spacing: 2px; }
+        
+        .setup-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        input, select, textarea {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            outline: none;
+        }
+        input:focus { border-color: var(--primary); }
+
+        .preview-box {
+            background: #000;
+            border: 2px solid #444;
+            padding: 20px;
+            min-height: 50px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .output-area {
+            background: #000;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Consolas', monospace;
+            width: 100%;
+            height: 120px;
+            resize: none;
+            box-sizing: border-box;
+            border: 1px solid #333;
+        }
+
+        .btn-copy {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+        .btn-copy:hover { transform: scale(1.02); box-shadow: 0 0 20px rgba(0, 230, 118, 0.4); }
+
+        .hint { font-size: 0.8rem; color: #888; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>TELLRAW GENERATOR</h1>
+    
+    <div class="setup-group">
+        <div>
+            <label>Text Content</label>
+            <input type="text" id="mainText" placeholder="Enter message..." oninput="generate()" style="width:100%">
+        </div>
+        <div>
+            <label>Color</label>
+            <select id="textColor" onchange="generate()" style="width:100%">
+                <option value="white">White</option>
+                <option value="red">Red</option>
+                <option value="gold">Gold</option>
+                <option value="green">Green</option>
+                <option value="aqua">Aqua</option>
+                <option value="light_purple">Pink</option>
+            </select>
+        </div>
+        <div>
+            <label>Target</label>
+            <input type="text" id="target" value="@a" oninput="generate()" style="width:100%">
+        </div>
+    </div>
+
+    <div class="setup-group" style="grid-template-columns: 1fr 1fr;">
+        <div>
+            <label>Click Action (Command)</label>
+            <input type="text" id="clickAct" placeholder="/say Hello!" oninput="generate()" style="width:100%">
+            <div class="hint">Executes when player clicks text</div>
+        </div>
+        <div>
+            <label>Hover Tip (Tooltip)</label>
+            <input type="text" id="hoverAct" placeholder="This is a hint!" oninput="generate()" style="width:100%">
+            <div class="hint">Shows when hovering over text</div>
+        </div>
+    </div>
+
+    <div class="preview-box" id="preview">Preview will appear here...</div>
+
+    <textarea id="output" readonly></textarea>
+    
+    <button class="btn-copy" onclick="copyCode()">COPY COMMAND</button>
+</div>
+
+<script>
+    function generate() {
+        const text = document.getElementById('mainText').value || "Sample Text";
+        const color = document.getElementById('textColor').value;
+        const target = document.getElementById('target').value;
+        const click = document.getElementById('clickAct').value;
+        const hover = document.getElementById('hoverAct').value;
+
+        // Create the JSON object
+        let tellrawJSON = {
+            text: text,
+            color: color
+        };
+
+        // Add Click Event
+        if (click) {
+            tellrawJSON.clickEvent = {
+                action: "run_command",
+                value: click
+            };
+        }
+
+        // Add Hover Event
+        if (hover) {
+            tellrawJSON.hoverEvent = {
+                action: "show_text",
+                contents: hover
+            };
+        }
+
+        // Generate final string
+        const finalCommand = `/tellraw ${target} ${JSON.stringify(tellrawJSON)}`;
+        document.getElementById('output').value = finalCommand;
+
+        // Update Live Preview
+        const preview = document.getElementById('preview');
+        preview.style.color = getHexColor(color);
+        preview.innerText = text;
+        preview.title = hover ? `Hint: ${hover}` : "";
+    }
+
+    function getHexColor(name) {
+        const colors = {
+            white: "#ffffff",
+            red: "#ff5555",
+            gold: "#ffaa00",
+            green: "#55ff55",
+            aqua: "#55ffff",
+            light_purple: "#ff55ff"
+        };
+        return colors[name] || "#ffffff";
+    }
+
+    function copyCode() {
+        const textArea = document.getElementById('output');
+        textArea.select();
+        document.execCommand('copy');
+        alert("Command copied to clipboard!");
+    }
+
+    // Initial run
+    generate();
+</script>
+
+</body>
+</html>
